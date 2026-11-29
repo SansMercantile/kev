@@ -133,5 +133,62 @@ def main():
         print(f'  -> atlas-geo-{name}.json')
 
 
+# Fetch a full city by tiling a large bbox into chunks (Overpass rate limits).
+def fetch_city(name, center_lat, center_lon, radius_km=2.0, tiles=3):
+    """Fetch a city as a grid of tiles and merge into one atlas."""
+    lat_delta = radius_km / 111.32
+    lon_delta = radius_km / (111.32 * math.cos(math.radians(center_lat)))
+    all_buildings = []
+    all_roads = []
+    tile_lat = lat_delta * 2 / tiles
+    tile_lon = lon_delta * 2 / tiles
+    for i in range(tiles):
+        for j in range(tiles):
+            min_lat = center_lat - lat_delta + i * tile_lat
+            min_lon = center_lon - lon_delta + j * tile_lon
+            max_lat = min_lat + tile_lat
+            max_lon = min_lon + tile_lon
+            print(f'  tile {i},{j}: {min_lat:.4f},{min_lon:.4f}')
+            try:
+                data = fetch_osm_bbox(min_lat, min_lon, max_lat, max_lon)
+                for elem in data.get('elements', []):
+                    if elem['type'] != 'way':
+                        continue
+                    tags = elem.get('tags', {})
+                    if 'building' in tags:
+                        height = float(tags.get('height', 10))
+                        verts, idx = extrude_footprint(elem.get('geometry', []), min_lat, min_lon, height)
+                        if verts:
+                            all_buildings.append((verts, idx))
+                    elif 'highway' in tags:
+                        verts, idx = build_mesh_from_way(elem, min_lat, min_lon)
+                        if verts:
+                            all_roads.append((verts, idx))
+            except Exception as e:
+                print(f'    tile failed: {e}')
+    meshes = []
+    if all_buildings:
+        v, idx = combine(all_buildings)
+        meshes.append(Mesh(f'{name}_buildings', 'Buildings', 'building', v, idx))
+    if all_roads:
+        v, idx = combine(all_roads)
+        meshes.append(Mesh(f'{name}_roads', 'Roads', 'road', v, idx))
+    if meshes:
+        write_atlas(name, meshes, version='KEV-Geo 1.0', out_species=f'geo-{name}',
+                    source='OpenStreetMap (ODbL) - real building footprints and roads',
+                    scope=f'{name} - {len(all_buildings)} buildings, {len(all_roads)} road segments',
+                    center=True, floor_y=True)
+    print(f'  {name}: {len(all_buildings)} buildings, {len(all_roads)} roads')
+
+
 if __name__ == '__main__':
-    main()
+    if len(sys.argv) >= 4 and sys.argv[1] == 'city':
+        # python fetch_osm.py city <name> <center_lat> <center_lon> [radius_km] [tiles]
+        name = sys.argv[2]
+        lat = float(sys.argv[3])
+        lon = float(sys.argv[4])
+        radius = float(sys.argv[5]) if len(sys.argv) > 5 else 2.0
+        tiles = int(sys.argv[6]) if len(sys.argv) > 6 else 3
+        fetch_city(name, lat, lon, radius, tiles)
+    else:
+        main()

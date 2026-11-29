@@ -111,4 +111,27 @@ export function getEnrolledSubjects() {
   return Object.keys(enrollment).filter((id) => enrollment[id]?.enrolled)
 }
 
+// Map subjects to campus room types for lesson attendance
+const SUBJECT_ROOMS = {
+  physics: 'laboratory',
+  chemistry: 'laboratory',
+  biology: 'laboratory',
+  mathematics: 'classroom',
+  geography: 'library',
+  history: 'library',
+  mechanical: 'laboratory',
+  aerospace: 'laboratory',
+  civil: 'laboratory',
+  maritime: 'laboratory',
+  rail: 'laboratory',
+  military: 'gymnasium',
+  space: 'laboratory',
+  medicine: 'laboratory',
+  sports: 'gymnasium',
+}
+
+export function getSubjectRoom(subjectId) {
+  return SUBJECT_ROOMS[subjectId] || 'classroom'
+}
+
 export { SUBJECTS }

@@ -79,6 +79,72 @@ const ERAS = {
       { id: 'space_race', title: 'Visit the space race exhibit', desc: 'See the first satellites. Learn about the Cold War and the space race.', done: false },
     ],
   },
+  egypt: {
+    label: 'Ancient Egypt',
+    year: '2500 BCE',
+    color: 0xd8b88a,
+    story: 'You are a scribe in ancient Egypt. Complete tasks to learn about the pyramids, hieroglyphs, and the Nile.',
+    quests: [
+      { id: 'pyramid', title: 'Visit the Great Pyramid', desc: 'See the largest structure in the ancient world. Learn about Egyptian engineering and religion.', done: false },
+      { id: 'hieroglyphs', title: 'Write hieroglyphs', desc: 'Carve a message in stone. Learn about Egyptian writing and record-keeping.', done: false },
+      { id: 'nile', title: 'Sail the Nile', desc: 'Follow the river that feeds Egypt. Learn about agriculture and the annual flood.', done: false },
+    ],
+  },
+  greece: {
+    label: 'Ancient Greece',
+    year: '450 BCE',
+    color: 0xd8c8a8,
+    story: 'You are a citizen of Athens. Complete tasks to learn about democracy, philosophy, and the Olympics.',
+    quests: [
+      { id: 'agora', title: 'Debate in the Agora', desc: 'Discuss politics with citizens. Learn about Athenian democracy and public life.', done: false },
+      { id: 'academy', title: 'Study at the Academy', desc: 'Attend a lecture by a philosopher. Learn about Greek philosophy and science.', done: false },
+      { id: 'olympics', title: 'Compete in the Olympics', desc: 'Run a race. Learn about the Olympic Games and Greek athletics.', done: false },
+    ],
+  },
+  crusades: {
+    label: 'The Crusades',
+    year: '1150 CE',
+    color: 0x8a8a9a,
+    story: 'You are a knight on crusade. Complete tasks to learn about medieval warfare, religion, and the Holy Land.',
+    quests: [
+      { id: 'siege', title: 'Witness a siege', desc: 'See a castle under attack. Learn about medieval siege warfare and fortifications.', done: false },
+      { id: 'pilgrimage', title: 'Join a pilgrimage', desc: 'Travel to a holy site. Learn about religion and pilgrimage in the Middle Ages.', done: false },
+      { id: 'trade', title: 'Trade at a market', desc: 'Buy and sell goods. Learn about trade between Europe and the East.', done: false },
+    ],
+  },
+  cold_war: {
+    label: 'The Cold War',
+    year: '1962 CE',
+    color: 0x4a4a6a,
+    story: 'You are a citizen during the Cold War. Complete tasks to learn about nuclear tension, the space race, and espionage.',
+    quests: [
+      { id: 'berlin_wall', title: 'Visit the Berlin Wall', desc: 'See the divided city. Learn about the Iron Curtain and divided Germany.', done: false },
+      { id: 'space_race', title: 'Watch a rocket launch', desc: 'See the space race up close. Learn about the competition to reach space.', done: false },
+      { id: 'duck_and_cover', title: 'Practice duck and cover', desc: 'Learn civil defense drills. Learn about nuclear fear and preparation.', done: false },
+    ],
+  },
+  south_africa: {
+    label: 'South Africa',
+    year: '1990 CE',
+    color: 0x8a6a4a,
+    story: 'You are a citizen of South Africa. Complete tasks to learn about apartheid, resistance, and democracy.',
+    quests: [
+      { id: 'township', title: 'Visit a township', desc: 'See how people lived under apartheid. Learn about segregation and daily life.', done: false },
+      { id: 'robben_island', title: 'Tour Robben Island', desc: 'See the prison where Mandela was held. Learn about the fight against apartheid.', done: false },
+      { id: 'election', title: 'Vote in the first free election', desc: 'Cast a ballot. Learn about the end of apartheid and the birth of democracy.', done: false },
+    ],
+  },
+  drc: {
+    label: 'Democratic Republic of Congo',
+    year: '1960 CE',
+    color: 0x3a5a3a,
+    story: 'You are a citizen of the newly independent DRC. Complete tasks to learn about colonialism, independence, and resources.',
+    quests: [
+      { id: 'independence', title: 'Celebrate independence', desc: 'Witness the end of colonial rule. Learn about decolonization in Africa.', done: false },
+      { id: 'mining', title: 'Visit a mine', desc: 'See the country\'s mineral wealth. Learn about resources and economic development.', done: false },
+      { id: 'river', title: 'Travel the Congo River', desc: 'Follow the great river. Learn about geography and transportation in the DRC.', done: false },
+    ],
+  },
 }
 
 async function loadAtlasModel(url) {
@@ -231,6 +297,92 @@ export default function History() {
       const rocket = new T.Mesh(new T.ConeGeometry(1, 6, 8), new T.MeshStandardMaterial({ color: 0xd0c8b8 }))
       rocket.position.set(-15, 3, 5)
       scene.add(rocket)
+    } else if (eraId === 'egypt') {
+      // pyramids
+      const pyramid = new T.Mesh(new T.ConeGeometry(10, 12, 4), new T.MeshStandardMaterial({ color: 0xd8b88a }))
+      pyramid.position.set(-15, 6, -10)
+      scene.add(pyramid)
+      // sphinx
+      const sphinx = new T.Mesh(new T.BoxGeometry(6, 3, 3), new T.MeshStandardMaterial({ color: 0xc8a06a }))
+      sphinx.position.set(0, 1.5, -5)
+      scene.add(sphinx)
+      // nile river
+      const nile = new T.Mesh(new T.BoxGeometry(40, 0.1, 8), new T.MeshStandardMaterial({ color: 0x1a5f9e }))
+      nile.position.set(10, 0.05, 10)
+      scene.add(nile)
+    } else if (eraId === 'greece') {
+      // parthenon
+      const parthenon = new T.Mesh(new T.BoxGeometry(12, 8, 8), new T.MeshStandardMaterial({ color: 0xd8c8a8 }))
+      parthenon.position.set(-10, 4, 0)
+      scene.add(parthenon)
+      // agora (open square)
+      const agora = new T.Mesh(new T.CylinderGeometry(8, 8, 0.1, 16), new T.MeshStandardMaterial({ color: 0xc8a06a }))
+      agora.position.set(10, 0.05, 5)
+      scene.add(agora)
+      // olympic stadium
+      const stadium = new T.Mesh(new T.CylinderGeometry(10, 10, 5, 16), new T.MeshStandardMaterial({ color: 0xb8a888 }))
+      stadium.position.set(15, 2.5, -10)
+      scene.add(stadium)
+    } else if (eraId === 'crusades') {
+      // castle walls
+      for (let i = 0; i < 4; i++) {
+        const wall = new T.Mesh(new T.BoxGeometry(15, 8, 2), new T.MeshStandardMaterial({ color: 0x8a8a9a }))
+        const th = (i / 4) * Math.PI * 2
+        wall.position.set(Math.cos(th) * 12, 4, Math.sin(th) * 12)
+        wall.rotation.y = th
+        scene.add(wall)
+      }
+      // keep
+      const keep = new T.Mesh(new T.BoxGeometry(8, 12, 8), new T.MeshStandardMaterial({ color: 0x9a9aaa }))
+      keep.position.set(0, 6, 0)
+      scene.add(keep)
+      // market stalls
+      for (let i = 0; i < 4; i++) {
+        const stall = new T.Mesh(new T.BoxGeometry(2, 2, 1), new T.MeshStandardMaterial({ color: 0x8a6a4a }))
+        stall.position.set(-8 + i * 3, 1, 15)
+        scene.add(stall)
+      }
+    } else if (eraId === 'cold_war') {
+      // berlin wall
+      const wall = new T.Mesh(new T.BoxGeometry(20, 4, 1), new T.MeshStandardMaterial({ color: 0x8a8a9a }))
+      wall.position.set(0, 2, 0)
+      scene.add(wall)
+      // watchtower
+      const tower = new T.Mesh(new T.CylinderGeometry(1, 1, 8, 8), new T.MeshStandardMaterial({ color: 0x4a4a4f }))
+      tower.position.set(-10, 4, -5)
+      scene.add(tower)
+      // rocket
+      const rocket = new T.Mesh(new T.ConeGeometry(1, 6, 8), new T.MeshStandardMaterial({ color: 0xd0c8b8 }))
+      rocket.position.set(15, 3, -10)
+      scene.add(rocket)
+    } else if (eraId === 'south_africa') {
+      // township houses
+      for (let i = 0; i < 6; i++) {
+        const house = new T.Mesh(new T.BoxGeometry(3, 3, 3), new T.MeshStandardMaterial({ color: 0x8a6a4a }))
+        house.position.set(-10 + (i % 3) * 5, 1.5, -5 + Math.floor(i / 3) * 6)
+        scene.add(house)
+      }
+      // robben island prison
+      const prison = new T.Mesh(new T.BoxGeometry(10, 5, 8), new T.MeshStandardMaterial({ color: 0x4a4a4f }))
+      prison.position.set(15, 2.5, -10)
+      scene.add(prison)
+      // polling station
+      const polling = new T.Mesh(new T.BoxGeometry(5, 3, 4), new T.MeshStandardMaterial({ color: 0xd8c8a8 }))
+      polling.position.set(5, 1.5, 10)
+      scene.add(polling)
+    } else if (eraId === 'drc') {
+      // independence square
+      const square = new T.Mesh(new T.CylinderGeometry(10, 10, 0.1, 16), new T.MeshStandardMaterial({ color: 0xd8b88a }))
+      square.position.set(0, 0.05, 0)
+      scene.add(square)
+      // mine
+      const mine = new T.Mesh(new T.BoxGeometry(8, 4, 6), new T.MeshStandardMaterial({ color: 0x4a4a4f }))
+      mine.position.set(-15, 2, -10)
+      scene.add(mine)
+      // congo river
+      const river = new T.Mesh(new T.BoxGeometry(40, 0.1, 10), new T.MeshStandardMaterial({ color: 0x1a5f9e }))
+      river.position.set(10, 0.05, 10)
+      scene.add(river)
     }
 
     scene.add(new T.AmbientLight(0xffffff, 0.6))

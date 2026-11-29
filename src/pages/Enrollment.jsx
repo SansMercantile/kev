@@ -7,7 +7,7 @@
  */
 import React, { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { SUBJECTS, enroll, getEnrolledSubjects, isExamPassed, completeLesson, isLessonComplete } from '../lib/enrollment'
+import { SUBJECTS, enroll, getEnrolledSubjects, isExamPassed, completeLesson, isLessonComplete, getSubjectRoom } from '../lib/enrollment'
 import '../styles/planets.css'
 
 const AREAS = ['science', 'math', 'humanities', 'engineering', 'life-science', 'sports']
@@ -72,7 +72,7 @@ export default function Enrollment() {
                     return (
                       <button key={lesson} type="button"
                         className={`lesson-btn ${complete ? 'complete' : ''}`}
-                        onClick={() => handleLesson(id, lesson)}>
+                        onClick={() => { handleLesson(id, lesson); navigate(`/xr-academy?room=${getSubjectRoom(id)}&subject=${id}&lesson=${encodeURIComponent(lesson)}`) }}>
                         {complete ? '✓' : '○'} {lesson}
                       </button>
                     )
