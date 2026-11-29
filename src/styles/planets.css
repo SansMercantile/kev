@@ -234,6 +234,11 @@
 .subject-actions { display: flex; gap: 8px; margin-top: 12px; }
 .subject-actions button { flex: 1; padding: 8px; font-size: 12px; }
 
+/* history storyline */
+.quest-list { margin-bottom: 16px; }
+.quest-list h3 { font-size: 14px; color: #c9a227; margin: 0 0 8px; }
+.quest-progress { font-size: 12px; color: #c9a227; font-variant-numeric: tabular-nums; }
+
 /* transit light curve */
 .transit-curve { margin-top: 12px; display: flex; align-items: center; gap: 10px; font-size: 12px; color: #93a3b8; }
 .curve-track { width: 8px; height: 60px; background: rgba(255,255,255,0.08); border-radius: 4px; position: relative; overflow: hidden; }
