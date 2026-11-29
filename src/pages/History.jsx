@@ -46,6 +46,39 @@ const ERAS = {
       { id: 'foreman', title: 'Report to the foreman', desc: 'Learn about factory labor and working conditions.', done: false },
     ],
   },
+  renaissance: {
+    label: 'Renaissance Florence',
+    year: '1500 CE',
+    color: 0xd8b88a,
+    story: 'You are an apprentice in Renaissance Florence. Complete tasks to learn about art, science, and humanism.',
+    quests: [
+      { id: 'workshop', title: 'Work in the artist\'s workshop', desc: 'Mix pigments and prepare a canvas. Learn about Renaissance art techniques.', done: false },
+      { id: 'anatomy_theatre', title: 'Attend the anatomy theatre', desc: 'Watch a dissection. Learn about Renaissance medicine and the human body.', done: false },
+      { id: 'printing_press', title: 'Use the printing press', desc: 'Print a page. Learn about the spread of knowledge in the Renaissance.', done: false },
+    ],
+  },
+  enlightenment: {
+    label: 'Enlightenment Paris',
+    year: '1750 CE',
+    color: 0xd8c8a8,
+    story: 'You are a student in Enlightenment Paris. Complete tasks to learn about reason, science, and philosophy.',
+    quests: [
+      { id: 'salon', title: 'Attend a salon', desc: 'Discuss ideas with philosophers. Learn about the exchange of ideas in the Enlightenment.', done: false },
+      { id: 'observatory', title: 'Observe at the observatory', desc: 'Look through a telescope. Learn about Enlightenment astronomy and the scientific method.', done: false },
+      { id: 'cafe', title: 'Debate at a café', desc: 'Argue about liberty and government. Learn about Enlightenment political thought.', done: false },
+    ],
+  },
+  twentieth_century: {
+    label: '20th Century City',
+    year: '1950 CE',
+    color: 0x8a8a9a,
+    story: 'You are a student in a 20th century city. Complete tasks to learn about technology, war, and social change.',
+    quests: [
+      { id: 'assembly_line', title: 'Work the assembly line', desc: 'Build a product step by step. Learn about mass production and Fordism.', done: false },
+      { id: 'radio_station', title: 'Broadcast from the radio station', desc: 'Record a news bulletin. Learn about mass media and communication.', done: false },
+      { id: 'space_race', title: 'Visit the space race exhibit', desc: 'See the first satellites. Learn about the Cold War and the space race.', done: false },
+    ],
+  },
 }
 
 async function loadAtlasModel(url) {
@@ -159,6 +192,45 @@ export default function History() {
       const loom = new T.Mesh(new T.BoxGeometry(3, 2, 2), new T.MeshStandardMaterial({ color: 0x8a6a4a }))
       loom.position.set(5, 1, 5)
       scene.add(loom)
+    } else if (eraId === 'renaissance') {
+      // artist's workshop
+      const workshop = new T.Mesh(new T.BoxGeometry(10, 6, 8), new T.MeshStandardMaterial({ color: 0xd8b88a }))
+      workshop.position.set(-10, 3, 0)
+      scene.add(workshop)
+      // anatomy theatre (circular)
+      const theatre = new T.Mesh(new T.CylinderGeometry(6, 6, 5, 16), new T.MeshStandardMaterial({ color: 0xc8a06a }))
+      theatre.position.set(10, 2.5, -5)
+      scene.add(theatre)
+      // printing press
+      const press = new T.Mesh(new T.BoxGeometry(2, 2, 1), new T.MeshStandardMaterial({ color: 0x8a6a4a }))
+      press.position.set(5, 1, 8)
+      scene.add(press)
+    } else if (eraId === 'enlightenment') {
+      // salon (elegant townhouse)
+      const salon = new T.Mesh(new T.BoxGeometry(12, 8, 8), new T.MeshStandardMaterial({ color: 0xd8c8a8 }))
+      salon.position.set(-8, 4, 0)
+      scene.add(salon)
+      // observatory (dome)
+      const observatory = new T.Mesh(new T.SphereGeometry(5, 16, 12, 0, Math.PI * 2, 0, Math.PI / 2), new T.MeshStandardMaterial({ color: 0x8a8a9a }))
+      observatory.position.set(12, 0, -8)
+      scene.add(observatory)
+      // café
+      const cafe = new T.Mesh(new T.BoxGeometry(8, 5, 6), new T.MeshStandardMaterial({ color: 0xa89888 }))
+      cafe.position.set(5, 2.5, 10)
+      scene.add(cafe)
+    } else if (eraId === 'twentieth_century') {
+      // factory with assembly line
+      const factory = new T.Mesh(new T.BoxGeometry(25, 6, 15), new T.MeshStandardMaterial({ color: 0x5a6a7a }))
+      factory.position.set(0, 3, 0)
+      scene.add(factory)
+      // radio station tower
+      const tower = new T.Mesh(new T.CylinderGeometry(0.5, 0.8, 20, 8), new T.MeshStandardMaterial({ color: 0x8a8a9a }))
+      tower.position.set(20, 10, -10)
+      scene.add(tower)
+      // rocket/space exhibit
+      const rocket = new T.Mesh(new T.ConeGeometry(1, 6, 8), new T.MeshStandardMaterial({ color: 0xd0c8b8 }))
+      rocket.position.set(-15, 3, 5)
+      scene.add(rocket)
     }
 
     scene.add(new T.AmbientLight(0xffffff, 0.6))

@@ -239,6 +239,16 @@
 .quest-list h3 { font-size: 14px; color: #c9a227; margin: 0 0 8px; }
 .quest-progress { font-size: 12px; color: #c9a227; font-variant-numeric: tabular-nums; }
 
+/* enrollment dashboard in campus */
+.enrollment-dashboard { max-width: 640px; margin-bottom: 1rem; padding: 16px; background: rgba(201,162,39,0.08); border: 1px solid rgba(201,162,39,0.3); border-radius: 12px; }
+.enrollment-dashboard h3 { margin: 0 0 12px; font-size: 15px; color: #0f172a; }
+.enrolled-subjects { display: grid; gap: 8px; margin-bottom: 12px; }
+.enrolled-subject { display: flex; align-items: center; gap: 10px; padding: 8px 10px; background: #fff; border: 1px solid #e6e2d6; border-radius: 8px; font-size: 13px; }
+.subject-icon { font-size: 18px; }
+.subject-name { flex: 1; font-weight: 600; color: #0f172a; }
+.subject-status { font-size: 11px; color: #5a6a80; }
+.subject-status.passed { color: #16a34a; }
+
 /* transit light curve */
 .transit-curve { margin-top: 12px; display: flex; align-items: center; gap: 10px; font-size: 12px; color: #93a3b8; }
 .curve-track { width: 8px; height: 60px; background: rgba(255,255,255,0.08); border-radius: 4px; position: relative; overflow: hidden; }

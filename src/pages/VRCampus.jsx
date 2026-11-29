@@ -7,6 +7,7 @@ import { loadAFrame, isAFrameReady } from '../utils/loadAFrame'
 import LiveLessonsStrip from '../components/LiveLessonsStrip'
 import LiveLessonModal from '../components/LiveLessonModal'
 import { getProfile, getRole } from '../lib/roleSession'
+import { getEnrolledSubjects, SUBJECTS, isExamPassed } from '../lib/enrollment'
 import * as T from 'three'
 
 // Load an atlas model (same format as the planet/civil viewers) and attach it
@@ -305,6 +306,10 @@ export default function VRCampus() {
   }
 
   if (!session) {
+    const enrolled = getEnrolledSubjects()
+    const nextLesson = enrolled.length > 0
+      ? SUBJECTS[enrolled[0]]?.lessons?.find((l) => true)
+      : null
     return (
       <main className="kev-section">
         <section className="kev-section" aria-label="VR Campus">
@@ -316,6 +321,27 @@ export default function VRCampus() {
             clicking a room floor. The full 11-floor campus - every subject wing,
             class and facility - is in the XR Academy.
           </p>
+          {enrolled.length > 0 && (
+            <div className="enrollment-dashboard">
+              <h3>My subjects</h3>
+              <div className="enrolled-subjects">
+                {enrolled.map((id) => {
+                  const subject = SUBJECTS[id]
+                  const passed = isExamPassed(id)
+                  return (
+                    <div key={id} className="enrolled-subject">
+                      <span className="subject-icon">{subject?.icon}</span>
+                      <span className="subject-name">{subject?.label}</span>
+                      {passed ? <span className="subject-status passed">✓ Certified</span> : <span className="subject-status">In progress</span>}
+                    </div>
+                  )
+                })}
+              </div>
+              <button type="button" className="kev-btn kev-btn-secondary" onClick={() => navigate('/enrollment')}>
+                Manage enrollment
+              </button>
+            </div>
+          )}
           <div style={{ maxWidth: 640, marginBottom: '1rem' }}>
             <LiveLessonsStrip onJoinLesson={setJoinLesson} />
           </div>
