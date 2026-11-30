@@ -13,8 +13,10 @@ import { PointerTap } from '../lib/pointerTap'
 import '../styles/planets.css'
 
 const AREAS = {
-  westminster: { label: 'Westminster, London', model: '/models/atlas-geo-westminster_block.json', color: 0x8a8a9a, center: [51.5, -0.12] },
-  eiffel: { label: 'Eiffel District, Paris', model: '/models/atlas-geo-eiffel_block.json', color: 0x8a8a9a, center: [48.86, 2.29] },
+  westminster_block: { label: 'Westminster block, London', model: '/models/atlas-geo-westminster_block.json', color: 0x8a8a9a, zoom: 80 },
+  westminster_city: { label: 'Westminster suburb, London', model: '/models/atlas-geo-westminster_city.json', color: 0x8a8a9a, zoom: 250 },
+  eiffel_block: { label: 'Eiffel block, Paris', model: '/models/atlas-geo-eiffel_block.json', color: 0x8a8a9a, zoom: 80 },
+  paris_city: { label: 'Central Paris', model: '/models/atlas-geo-paris_city.json', color: 0x8a8a9a, zoom: 300 },
 }
 
 async function loadAtlasModel(url) {
@@ -42,7 +44,7 @@ export default function Geography() {
   const hostRef = useRef(null)
   const [searchParams] = useSearchParams()
   const navigate = useNavigate()
-  const areaId = AREAS[searchParams.get('area')] ? searchParams.get('area') : 'westminster'
+  const areaId = AREAS[searchParams.get('area')] ? searchParams.get('area') : 'westminster_city'
   const area = AREAS[areaId]
   const [message, setMessage] = useState('Explore the neighbourhood. Click a building to inspect it. Drive out to see more of the city.')
   const [selected, setSelected] = useState(null)
@@ -58,13 +60,13 @@ export default function Geography() {
 
     const scene = new T.Scene()
     scene.background = new T.Color('#87ceeb')
-    const camera = new T.PerspectiveCamera(50, 1, 0.1, 2000)
-    camera.position.set(50, 50, 100)
+    const camera = new T.PerspectiveCamera(50, 1, 0.1, 5000)
+    camera.position.set(area.zoom * 0.4, area.zoom * 0.5, area.zoom * 0.8)
     const controls = new OrbitControls(camera, renderer.domElement)
     controls.enableDamping = true
     controls.dampingFactor = 0.06
     controls.target.set(0, 0, 0)
-    controls.maxDistance = 500
+    controls.maxDistance = area.zoom * 3
 
     scene.add(new T.AmbientLight(0xffffff, 0.6))
     const sun = new T.DirectionalLight(0xfff5e8, 1.5)
@@ -79,7 +81,7 @@ export default function Geography() {
       parts.forEach((p) => box.union(new T.Box3().setFromBufferAttribute(p.geometry.attributes.position)))
       const size = box.getSize(new T.Vector3())
       const maxDim = Math.max(size.x, size.y, size.z) || 1
-      const s = 500 / maxDim
+      const s = area.zoom / maxDim
       const center = box.getCenter(new T.Vector3())
       parts.forEach((p) => {
         const mat = new T.MeshStandardMaterial({
@@ -95,7 +97,7 @@ export default function Geography() {
     }).catch(() => {})
 
     // ground plane
-    const ground = new T.Mesh(new T.CircleGeometry(500, 64), new T.MeshStandardMaterial({ color: 0x3a5f3a, roughness: 0.9 }))
+    const ground = new T.Mesh(new T.CircleGeometry(area.zoom * 2, 64), new T.MeshStandardMaterial({ color: 0x3a5f3a, roughness: 0.9 }))
     ground.rotation.x = -Math.PI / 2
     scene.add(ground)
 
