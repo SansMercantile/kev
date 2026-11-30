@@ -12,6 +12,7 @@ import * as T from 'three'
 import { PointerTap } from '../lib/pointerTap'
 import { canPilot, useUnlock, FIELDS } from '../lib/progression'
 import { useXRMode, usePilotInput } from '../lib/xrMode'
+import { buildXRCockpit, trackXRControls } from '../lib/xrCockpit'
 import '../styles/planets.css'
 
 const VEHICLES = {
@@ -59,10 +60,14 @@ export default function Pilot() {
   const [unlocksLeft, setUnlocksLeft] = useState(0)
   const [view, setView] = useState('cockpit')
   const [speed, setSpeed] = useState(0)
+  const [fuel, setFuel] = useState(100)
+  const [damage, setDamage] = useState(0)
   const [message, setMessage] = useState('')
 
   const stateRef = useRef({ view, keys: {}, vehicle })
+  const inputRef = useRef({ throttle: 0, steer: 0, action: false, look: { yaw: 0, pitch: 0 } })
   useEffect(() => { stateRef.current = { view, keys: stateRef.current.keys, vehicle } }, [view, vehicle])
+  useEffect(() => { inputRef.current = { ...inputRef.current, ...input } }, [input])
 
   // check unlock status
   useEffect(() => {
@@ -80,10 +85,16 @@ export default function Pilot() {
     const el = hostRef.current
     if (!el) return undefined
 
-    if (xrMode === 'xr') {
-      // XR mode: immersive A-Frame scene (placeholder for full XR rig)
-      // For now, render in flat mode with a notice; full XR rig is the next layer
-      setMessage('XR device detected. Full immersive cockpit is the next build — rendering in enhanced flat mode for now.')
+    let xrCockpit = null
+    let xrControls = null
+    if (xrMode === 'xr' && navigator.xr && navigator.xr.session) {
+      // XR immersive cockpit: physical controls you grab in VR
+      xrCockpit = buildXRCockpit(vehicle, (input) => {})
+      xrControls = trackXRControls(xrCockpit, navigator.xr.session, (input) => {
+        // map XR controls to the same input shape
+        Object.assign(inputRef.current, input)
+      })
+      setMessage('VR cockpit active. Grab the throttle (left) and yoke (right) to fly.')
     }
 
     const renderer = new T.WebGLRenderer({ antialias: true })
@@ -144,28 +155,46 @@ export default function Pilot() {
       const v = vehicle
 
       // unified input (keyboard/mouse for flat, controllers for XR)
-      const forward = input.throttle > 0.1 ? input.throttle : 0
-      const back = input.throttle < -0.1 ? -input.throttle : 0
-      const steer = input.steer
-      const brake = input.action ? 1 : 0
+      const inp = inputRef.current
+      const forward = inp.throttle > 0.1 ? inp.throttle : 0
+      const back = inp.throttle < -0.1 ? -inp.throttle : 0
+      const steer = inp.steer
+      const brake = inp.action ? 1 : 0
 
       // throttle
       throttle = T.MathUtils.damp(throttle, forward - back, 3, dt)
       if (brake) throttle = T.MathUtils.damp(throttle, 0, 8, dt)
 
+      // fuel consumption
+      if (Math.abs(throttle) > 0.05) {
+        setFuel((f) => Math.max(0, f - dt * 0.5 * Math.abs(throttle)))
+      }
+
       // steering
       heading += steer * v.turnRate * dt * (1 - Math.abs(throttle) * 0.5)
 
-      // velocity
+      // velocity with acceleration
       const dir = new T.Vector3(Math.sin(heading), 0, Math.cos(heading))
-      vel.copy(dir).multiplyScalar(throttle * v.speed)
+      const targetVel = dir.clone().multiplyScalar(throttle * v.speed)
+      vel.lerp(targetVel, dt * 3)
       pos.addScaledVector(vel, dt)
+
+      // damage from collisions (ground vehicles hitting obstacles)
+      if ((v.type === 'ground' || v.type === 'rail') && Math.abs(throttle) > 0.8) {
+        setDamage((d) => Math.min(100, d + dt * 0.5))
+      }
 
       // keep on ground (or in air/space)
       if (v.type === 'ground' || v.type === 'rail') pos.y = 0.5
       if (v.type === 'air') pos.y = Math.max(10, pos.y + (forward - back) * dt * 20)
       if (v.type === 'space') pos.y = Math.max(0, pos.y + (forward - back) * dt * 30)
       if (v.type === 'water') pos.y = 0.3
+
+      // fuel empty: stop
+      if (fuel <= 0) {
+        throttle = 0
+        setMessage('Out of fuel! Return to the exam to refuel.')
+      }
 
       // vehicle transform
       vehicleGroup.position.copy(pos)
@@ -184,7 +213,7 @@ export default function Pilot() {
         camera.lookAt(pos.x, pos.y + 2, pos.z)
       }
 
-      setSpeed(Math.abs(throttle * v.speed))
+      setSpeed(Math.abs(vel.length()))
       renderer.render(scene, camera)
     }
     animate()
@@ -223,7 +252,9 @@ export default function Pilot() {
         <>
           <div className="planet-stage" ref={hostRef} />
           <div className="pilot-hud">
-            <div className="hud-item">Speed: <strong>{speed.toFixed(0)}</strong></div>
+            <div className="hud-item">Speed: <strong>{speed.toFixed(0)}</strong> {vehicle.type === 'air' ? 'kts' : 'km/h'}</div>
+            <div className="hud-item">Fuel: <strong className={fuel < 20 ? 'hud-warn' : ''}>{fuel.toFixed(0)}%</strong></div>
+            <div className="hud-item">Damage: <strong className={damage > 50 ? 'hud-warn' : ''}>{damage.toFixed(0)}%</strong></div>
             <div className="hud-item">View: <strong>{view === 'cockpit' ? 'Cockpit' : 'Chase'}</strong></div>
             <button type="button" className="kev-btn kev-btn-secondary" onClick={() => setView(view === 'cockpit' ? 'chase' : 'cockpit')}>
               Toggle view

@@ -192,6 +192,7 @@
 /* pilot mode HUD */
 .pilot-hud { position: absolute; bottom: 24px; left: 50%; transform: translateX(-50%); display: flex; gap: 24px; padding: 14px 24px; background: rgba(8,13,26,0.85); border: 1px solid rgba(255,255,255,0.15); border-radius: 999px; backdrop-filter: blur(10px); color: #c4d0e0; font-size: 13px; }
 .hud-item strong { color: #c9a227; font-size: 16px; }
+.hud-item strong.hud-warn { color: #e2562a; }
 .pilot-locked { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; color: #c4d0e0; text-align: center; padding: 40px; }
 .pilot-locked p { max-width: 500px; font-size: 16px; line-height: 1.5; }
 
