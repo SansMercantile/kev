@@ -17,6 +17,9 @@ const AREAS = {
   westminster_city: { label: 'Westminster suburb, London', model: '/models/atlas-geo-westminster_city.json', color: 0x8a8a9a, zoom: 250 },
   eiffel_block: { label: 'Eiffel block, Paris', model: '/models/atlas-geo-eiffel_block.json', color: 0x8a8a9a, zoom: 80 },
   paris_city: { label: 'Central Paris', model: '/models/atlas-geo-paris_city.json', color: 0x8a8a9a, zoom: 300 },
+  uk: { label: 'United Kingdom', model: '/models/atlas-geo-uk.json', color: 0x8a8a9a, zoom: 1200 },
+  france: { label: 'France', model: '/models/atlas-geo-france.json', color: 0x8a8a9a, zoom: 1500 },
+  japan: { label: 'Japan', model: '/models/atlas-geo-japan.json', color: 0x8a8a9a, zoom: 1800 },
 }
 
 async function loadAtlasModel(url) {
