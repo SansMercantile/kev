@@ -16,12 +16,51 @@ import { buildXRCockpit, trackXRControls } from '../lib/xrCockpit'
 import '../styles/planets.css'
 
 const VEHICLES = {
+  // ground
   car: { label: 'Car', model: '/models/atlas-vehicle-car.json', color: 0x2a6fae, type: 'ground', speed: 30, turnRate: 2.0 },
+  motorcycle: { label: 'Motorcycle', model: '/models/atlas-vehicle-motorcycle.json', color: 0x8a4a3a, type: 'ground', speed: 40, turnRate: 2.5 },
+  bicycle: { label: 'Bicycle', model: '/models/atlas-vehicle-bicycle.json', color: 0x5a6a7a, type: 'ground', speed: 15, turnRate: 3.0 },
+  truck: { label: 'Truck (semi)', model: '/models/atlas-vehicle-truck.json', color: 0x8a4a3a, type: 'ground', speed: 25, turnRate: 1.2 },
   tank: { label: 'Tank', model: '/models/atlas-vehicle-tank.json', color: 0x5a6a4a, type: 'ground', speed: 15, turnRate: 1.0 },
+  apc: { label: 'APC', model: '/models/atlas-vehicle-apc.json', color: 0x5a6a4a, type: 'ground', speed: 25, turnRate: 1.5 },
+  // air
+  prop_plane: { label: 'Cessna', model: '/models/atlas-vehicle-prop_plane.json', color: 0x8a8a9a, type: 'air', speed: 80, turnRate: 1.2 },
+  jet_airliner: { label: 'A320', model: '/models/atlas-vehicle-jet_airliner.json', color: 0xd0c8b8, type: 'air', speed: 150, turnRate: 0.8 },
   fighter_jet: { label: 'Fighter Jet', model: '/models/atlas-vehicle-fighter_jet.json', color: 0x5a6a7a, type: 'air', speed: 120, turnRate: 1.5 },
-  locomotive: { label: 'Locomotive', model: '/models/atlas-vehicle-locomotive.json', color: 0x5a6a7a, type: 'rail', speed: 40, turnRate: 0.5 },
+  bomber: { label: 'B-52', model: '/models/atlas-vehicle-bomber.json', color: 0x5a6a7a, type: 'air', speed: 100, turnRate: 0.6 },
+  attack_helicopter: { label: 'Apache', model: '/models/atlas-vehicle-attack_helicopter.json', color: 0x5a6a4a, type: 'air', speed: 60, turnRate: 1.8 },
+  helicopter: { label: 'Helicopter', model: '/models/atlas-vehicle-helicopter.json', color: 0x4a7a9a, type: 'air', speed: 50, turnRate: 1.5 },
+  hot_air_balloon: { label: 'Hot air balloon', model: '/models/atlas-vehicle-hot_air_balloon.json', color: 0xe2562a, type: 'air', speed: 10, turnRate: 0.2 },
+  // water
+  sailboat: { label: 'Sailboat', model: '/models/atlas-vehicle-sailboat.json', color: 0x4a6a8a, type: 'water', speed: 8, turnRate: 0.5 },
+  motor_yacht: { label: 'Motor yacht', model: '/models/atlas-vehicle-motor_yacht.json', color: 0x4a6a8a, type: 'water', speed: 15, turnRate: 0.7 },
+  cargo_ship: { label: 'Container ship', model: '/models/atlas-vehicle-cargo_ship.json', color: 0x4a6a8a, type: 'water', speed: 12, turnRate: 0.3 },
+  submarine: { label: 'Submarine', model: '/models/atlas-vehicle-submarine.json', color: 0x1a2a4a, type: 'water', speed: 15, turnRate: 0.6 },
   warship: { label: 'Warship', model: '/models/atlas-vehicle-warship.json', color: 0x4a6a8a, type: 'water', speed: 20, turnRate: 0.8 },
-  rocket: { label: 'Rocket', model: '/models/atlas-vehicle-rocket.json', color: 0xd0c8b8, type: 'space', speed: 200, turnRate: 0.3 },
+  frigate: { label: 'Frigate', model: '/models/atlas-vehicle-frigate.json', color: 0x4a6a8a, type: 'water', speed: 18, turnRate: 0.7 },
+  aircraft_carrier: { label: 'Aircraft carrier', model: '/models/atlas-vehicle-aircraft_carrier.json', color: 0x4a6a8a, type: 'water', speed: 15, turnRate: 0.4 },
+  // rail
+  locomotive: { label: 'Diesel locomotive', model: '/models/atlas-vehicle-locomotive.json', color: 0x5a6a7a, type: 'rail', speed: 40, turnRate: 0.5 },
+  passenger_train: { label: 'Passenger coach', model: '/models/atlas-vehicle-passenger_train.json', color: 0x4a7a9a, type: 'rail', speed: 50, turnRate: 0.6 },
+  freight_train: { label: 'Boxcar', model: '/models/atlas-vehicle-freight_train.json', color: 0x8a4a3a, type: 'rail', speed: 35, turnRate: 0.4 },
+  steam_locomotive: { label: 'Steam locomotive', model: '/models/atlas-vehicle-steam_locomotive.json', color: 0x2a2a32, type: 'rail', speed: 30, turnRate: 0.4 },
+  high_speed_train: { label: 'TGV', model: '/models/atlas-vehicle-high_speed_train.json', color: 0x4a7a9a, type: 'rail', speed: 80, turnRate: 0.7 },
+  metro: { label: 'Metro', model: '/models/atlas-vehicle-metro.json', color: 0x4a7a9a, type: 'rail', speed: 40, turnRate: 0.6 },
+  tram: { label: 'Tram', model: '/models/atlas-vehicle-tram.json', color: 0x4a7a9a, type: 'rail', speed: 20, turnRate: 0.5 },
+  monorail: { label: 'Monorail', model: '/models/atlas-vehicle-monorail.json', color: 0x4a7a9a, type: 'rail', speed: 45, turnRate: 0.6 },
+  maglev: { label: 'Maglev', model: '/models/atlas-vehicle-maglev.json', color: 0x4a7a9a, type: 'rail', speed: 100, turnRate: 0.8 },
+  // space
+  rocket: { label: 'Falcon 9', model: '/models/atlas-vehicle-rocket.json', color: 0xd0c8b8, type: 'space', speed: 200, turnRate: 0.3 },
+  space_shuttle: { label: 'Space Shuttle', model: '/models/atlas-vehicle-space_shuttle.json', color: 0xd0c8b8, type: 'space', speed: 250, turnRate: 0.4 },
+  soyuz: { label: 'Soyuz', model: '/models/atlas-vehicle-soyuz.json', color: 0xd0c8b8, type: 'space', speed: 180, turnRate: 0.3 },
+  dragon_capsule: { label: 'Dragon', model: '/models/atlas-vehicle-dragon_capsule.json', color: 0xd0c8b8, type: 'space', speed: 220, turnRate: 0.4 },
+  iss: { label: 'ISS', model: '/models/atlas-vehicle-iss.json', color: 0xd0c8b8, type: 'space', speed: 50, turnRate: 0.1 },
+  satellite: { label: 'Satellite', model: '/models/atlas-vehicle-satellite.json', color: 0x8a8a9a, type: 'space', speed: 30, turnRate: 0.2 },
+  rover: { label: 'Mars rover', model: '/models/atlas-vehicle-rover.json', color: 0xb5532a, type: 'ground', speed: 5, turnRate: 0.3 },
+  lander: { label: 'Lunar lander', model: '/models/atlas-vehicle-lander.json', color: 0xd0c8b8, type: 'space', speed: 20, turnRate: 0.2 },
+  // personal
+  rollerblades: { label: 'Rollerblades', model: '/models/atlas-vehicle-rollerblades.json', color: 0x5a6a7a, type: 'ground', speed: 10, turnRate: 2.0 },
+  skateboard: { label: 'Skateboard', model: '/models/atlas-vehicle-skateboard.json', color: 0xc8a06a, type: 'ground', speed: 12, turnRate: 2.5 },
 }
 
 async function loadAtlasModel(url) {

@@ -16,6 +16,10 @@ const VEHICLES = {
   car: { label: 'Car (sedan)', model: '/models/atlas-vehicle-car.json', color: '#2a6fae' },
   motorcycle: { label: 'Motorcycle', model: '/models/atlas-vehicle-motorcycle.json', color: '#8a4a3a' },
   bicycle: { label: 'Bicycle', model: '/models/atlas-vehicle-bicycle.json', color: '#5a6a7a' },
+  truck: { label: 'Truck (semi)', model: '/models/atlas-vehicle-truck.json', color: '#8a4a3a' },
+  tank: { label: 'Tank', model: '/models/atlas-vehicle-tank.json', color: '#5a6a4a' },
+  fighter_jet: { label: 'Fighter Jet', model: '/models/atlas-vehicle-fighter_jet.json', color: '#5a6a7a' },
+  helicopter: { label: 'Helicopter', model: '/models/atlas-vehicle-helicopter.json', color: '#4a7a9a' },
 }
 
 // Faults students diagnose + fix
@@ -118,8 +122,9 @@ export default function Garage() {
     vehicleGroup.position.y = 0.3
     scene.add(vehicleGroup)
 
-    // load vehicle
+    // load vehicle + ghost outlines for rebuild
     let loadedParts = []
+    const ghosts = {}  // partId -> ghost mesh (shows where the part goes)
     loadAtlasModel(vehicle.model).then((loaded) => {
       loadedParts = loaded
       // compute bounds to center + scale
@@ -137,9 +142,16 @@ export default function Garage() {
         mesh.userData.partId = p.id
         mesh.userData.system = p.system
         mesh.userData.name = p.name
-        mesh.position.sub(center).multiplyScalar(s)
+        mesh.userData.homePos = new T.Vector3().copy(center).negate().multiplyScalar(s)
+        mesh.position.copy(mesh.userData.homePos)
         vehicleGroup.add(mesh)
         loadedParts.push(mesh)
+        // ghost outline (semi-transparent, shows where the part goes)
+        const ghost = new T.Mesh(p.geometry, new T.MeshBasicMaterial({ color: 0xc9a227, transparent: true, opacity: 0.2, wireframe: true }))
+        ghost.position.copy(mesh.userData.homePos)
+        ghost.visible = false
+        vehicleGroup.add(ghost)
+        ghosts[p.id] = ghost
       })
       setParts(loaded)
     }).catch(() => {})
@@ -175,19 +187,22 @@ export default function Garage() {
             // animate to workbench
             const target = bench.position.clone().add(new T.Vector3(0, 1, 0))
             mesh.position.copy(target)
-            setMessage(`Removed ${name}. Switch to Rebuild to put it back.`)
+            // show ghost outline where the part goes
+            if (ghosts[partId]) ghosts[partId].visible = true
+            setMessage(`Removed ${name}. Switch to Rebuild to put it back (gold outline shows where it goes).`)
             setScore((s) => ({ ...s, total: s.total + 1 }))
           }
         } else if (s.mode === 'rebuild') {
-          // put the part back
+          // put the part back with snapping
           const removed = new Set(s.removedParts)
           if (removed.has(partId)) {
             removed.delete(partId)
             setRemovedParts(removed)
-            // find original position (recompute from bounds center)
             const mesh = hits[0].object
-            mesh.position.set(0, 0, 0)  // back to vehicle group origin
-            setMessage(`Reinstalled ${name}.`)
+            // snap back to home position (the ghost shows where it goes)
+            mesh.position.copy(mesh.userData.homePos || new T.Vector3())
+            if (ghosts[partId]) ghosts[partId].visible = false
+            setMessage(`✓ Snapped ${name} back into place.`)
             setScore((s) => ({ ...s, correct: s.correct + 1 }))
           }
         } else if (s.mode === 'diagnose') {
