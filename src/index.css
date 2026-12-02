@@ -322,7 +322,7 @@ h1, h2, h3, h4 {
 
 .kev-btn-secondary.on-light:hover {
   border-color: var(--kev-gold);
-  color: var(--kev-gold);
+  color: #000000;
 }
 
 .kev-hero-panel {
