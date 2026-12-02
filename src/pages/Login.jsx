@@ -127,10 +127,10 @@ export default function Login() {
                   <input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} />
                   Keep me signed in on this device
                 </label>
-                <button className="kev-btn kev-btn-secondary" type="submit" disabled={working}>
+                <button className="kev-btn kev-btn-secondary on-light" type="submit" disabled={working}>
                   {working ? 'Signing in...' : 'Sign in with KEV account'}
                 </button>
-                <button className="kev-btn kev-btn-secondary" type="button" onClick={() => { setMode('forgot'); setError(null) }}>
+                <button className="kev-btn kev-btn-secondary on-light" type="button" onClick={() => { setMode('forgot'); setError(null) }}>
                   Forgot password?
                 </button>
               </form>

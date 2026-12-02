@@ -313,6 +313,18 @@ h1, h2, h3, h4 {
   color: var(--kev-gold-soft);
 }
 
+/* On light backgrounds (content areas), the secondary button needs the dark
+   text so it reads against the parchment. */
+.kev-btn-secondary.on-light {
+  color: var(--kev-ink);
+  border-color: rgba(11, 24, 48, 0.3);
+}
+
+.kev-btn-secondary.on-light:hover {
+  border-color: var(--kev-gold);
+  color: var(--kev-gold);
+}
+
 .kev-hero-panel {
   position: relative;
   min-height: 420px;
